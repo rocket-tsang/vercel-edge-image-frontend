@@ -14,17 +14,14 @@
       <div class="space-y-6">
         <ImageUploader @confirm="handleImageConfirm" />
         
-        <ImageProcessor 
-          v-model:outputFormat="outputFormat" 
-          v-model:quality="quality"
-        />
+        <ImageProcessor v-model:outputFormat="outputFormat" />
 
         <div class="card">
           <el-button
             type="primary"
             size="large"
             :loading="isProcessing"
-            :disabled="!currentImage"
+            :disabled="!currentImageUrl"
             @click="handleProcess"
             class="w-full"
           >
@@ -46,9 +43,9 @@
       <h2 class="text-xl font-semibold mb-4">使用说明</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="space-y-2">
-          <h3 class="font-medium text-primary-600">1. 选择图片</h3>
+          <h3 class="font-medium text-primary-600">1. 输入图片URL</h3>
           <p class="text-sm text-gray-600">
-            上传本地图片文件或提供图片URL地址，支持多种常见图片格式。
+            提供图片URL地址，支持 PNG、JPEG、BMP、ICO、TIFF 格式。
           </p>
         </div>
         <div class="space-y-2">
@@ -81,26 +78,23 @@ useHead({
 
 const { operations, isProcessing, error, processImage, clearOperations } = useImageProcessor()
 
-const currentImage = ref<{ file?: File; url?: string } | null>(null)
+const currentImageUrl = ref<string | null>(null)
 const outputFormat = ref<OutputFormat>('webp')
-const quality = ref(80)
 const resultUrl = ref<string | null>(null)
 
-const handleImageConfirm = (file?: File, url?: string) => {
-  currentImage.value = { file, url }
+const handleImageConfirm = (url: string) => {
+  currentImageUrl.value = url
   resultUrl.value = null
   clearOperations()
 }
 
 const handleProcess = async () => {
-  if (!currentImage.value) return
+  if (!currentImageUrl.value) return
 
   const result = await processImage({
-    file: currentImage.value.file,
-    url: currentImage.value.url,
+    url: currentImageUrl.value,
     operations: operations.value,
     outputFormat: outputFormat.value,
-    quality: quality.value,
   })
 
   if (result.success && result.url) {

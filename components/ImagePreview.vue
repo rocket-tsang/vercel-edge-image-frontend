@@ -19,10 +19,14 @@
         <img :src="resultUrl" alt="处理结果" class="max-w-full h-auto" />
       </div>
       
-      <div class="flex gap-4">
+      <div class="flex gap-4 flex-wrap">
         <el-button type="primary" @click="downloadImage">
           <el-icon class="mr-1"><Download /></el-icon>
           下载图片
+        </el-button>
+        <el-button @click="openInNewTab">
+          <el-icon class="mr-1"><View /></el-icon>
+          新窗口打开
         </el-button>
         <el-button @click="copyUrl">
           <el-icon class="mr-1"><CopyDocument /></el-icon>
@@ -43,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { Loading, WarningFilled, Download, CopyDocument } from '@element-plus/icons-vue'
+import { Loading, WarningFilled, Download, CopyDocument, View } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 
 const props = defineProps<{
@@ -52,11 +56,18 @@ const props = defineProps<{
   resultUrl: string | null
 }>()
 
+const openInNewTab = () => {
+  if (!props.resultUrl) return
+  window.open(props.resultUrl, '_blank')
+}
+
 const downloadImage = async () => {
   if (!props.resultUrl) return
   
   try {
-    const response = await fetch(props.resultUrl)
+    const response = await fetch(props.resultUrl, { mode: 'cors' })
+    if (!response.ok) throw new Error('下载失败')
+    
     const blob = await response.blob()
     const url = URL.createObjectURL(blob)
     
@@ -70,7 +81,8 @@ const downloadImage = async () => {
     
     ElMessage.success('下载成功')
   } catch (e) {
-    ElMessage.error('下载失败')
+    window.open(props.resultUrl, '_blank')
+    ElMessage.info('已在新窗口打开图片，请右键保存')
   }
 }
 

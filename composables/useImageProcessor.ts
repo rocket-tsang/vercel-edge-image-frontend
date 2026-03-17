@@ -19,22 +19,59 @@ export const useImageProcessor = () => {
     operations.value = []
   }
 
+  const buildActionString = (op: ImageOperation): string => {
+    if (!op.params || Object.keys(op.params).length === 0) {
+      return op.type
+    }
+
+    if (op.type === 'filter' && op.params.name) {
+      return `filter!${op.params.name}`
+    }
+
+    const paramsList: any[] = []
+    
+    switch (op.type) {
+      case 'resize':
+        if (op.params.width) paramsList.push(op.params.width)
+        if (op.params.height) paramsList.push(op.params.height)
+        if (op.params.sampling) paramsList.push(op.params.sampling)
+        break
+      case 'crop':
+        paramsList.push(op.params.x, op.params.y, op.params.width, op.params.height)
+        break
+      case 'watermark':
+        paramsList.push(op.params.url, op.params.x, op.params.y)
+        break
+      case 'draw_text':
+        paramsList.push(op.params.text, op.params.x, op.params.y)
+        break
+      case 'blur':
+        paramsList.push(op.params.radius)
+        break
+      case 'rotate':
+        paramsList.push(op.params.angle)
+        break
+      case 'brightness':
+      case 'contrast':
+      case 'saturation':
+        paramsList.push(op.params.value)
+        break
+      case 'hue_rotate':
+        paramsList.push(op.params.value)
+        break
+      default:
+        Object.values(op.params).forEach(v => paramsList.push(v))
+    }
+
+    return paramsList.length > 0 ? `${op.type}!${paramsList.join(',')}` : op.type
+  }
+
   const buildPipelineUrl = (imageUrl: string, ops: ImageOperation[], outputFormat: string): string => {
     let resultUrl = `${API_BASE_URL}/?url=${encodeURIComponent(imageUrl)}`
     
-    const actions: string[] = []
-    
-    ops.forEach(op => {
-      const params = Object.values(op.params || {}).join(',')
-      if (params) {
-        actions.push(`${op.type}!${params}`)
-      } else {
-        actions.push(op.type)
-      }
-    })
-    
-    if (actions.length > 0) {
-      resultUrl += `&action=${encodeURIComponent(actions.join(','))}`
+    if (ops.length > 0) {
+      const actions = ops.map(buildActionString)
+      resultUrl += `&action=${encodeURIComponent(actions.join('|'))}`
     }
     
     if (outputFormat && outputFormat !== 'webp') {
@@ -49,30 +86,11 @@ export const useImageProcessor = () => {
     error.value = null
 
     try {
-      let imageUrl = options.url
-
-      if (!imageUrl && options.file) {
-        const formData = new FormData()
-        formData.append('file', options.file)
-        
-        const uploadResponse = await fetch(`${API_BASE_URL}/upload`, {
-          method: 'POST',
-          body: formData,
-        })
-
-        if (!uploadResponse.ok) {
-          throw new Error('图片上传失败')
-        }
-
-        const uploadResult = await uploadResponse.json()
-        imageUrl = uploadResult.url
+      if (!options.url) {
+        throw new Error('请提供图片URL')
       }
 
-      if (!imageUrl) {
-        throw new Error('请提供图片URL或上传图片文件')
-      }
-
-      const resultUrl = buildPipelineUrl(imageUrl, options.operations, options.outputFormat)
+      const resultUrl = buildPipelineUrl(options.url, options.operations, options.outputFormat)
 
       return {
         success: true,

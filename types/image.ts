@@ -29,9 +29,9 @@ export interface OperationOption {
 
 export const SUPPORTED_INPUT_FORMATS: ImageFormat[] = ['png', 'jpeg', 'bmp', 'ico', 'tiff']
 
-export const SUPPORTED_OUTPUT_FORMATS: OutputFormat[] = ['webp', 'jpeg', 'png']
+export const SUPPORTED_OUTPUT_FORMATS: OutputFormat[] = ['png', 'jpeg', 'webp']
 
-export const DEFAULT_OUTPUT_FORMAT: OutputFormat = 'webp'
+export const DEFAULT_OUTPUT_FORMAT: OutputFormat = 'png'
 
 export const EFFECTS_OPERATIONS: OperationOption[] = [
   { label: '灰度', type: 'filter', params: { name: 'grayscale' }, icon: 'Picture' },

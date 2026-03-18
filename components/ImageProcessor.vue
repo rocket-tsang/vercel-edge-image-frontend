@@ -223,6 +223,7 @@
 
 <script setup lang="ts">
 import { 
+  DEFAULT_OUTPUT_FORMAT,
   EFFECTS_OPERATIONS, 
   PRESET_FILTERS, 
   SAMPLING_FILTERS,
@@ -234,7 +235,7 @@ import {
 
 const { operations, addOperation, removeOperation, clearOperations } = useImageProcessor()
 
-const outputFormat = defineModel<OutputFormat>('outputFormat', { default: 'webp' })
+const outputFormat = defineModel<OutputFormat>('outputFormat', { default: DEFAULT_OUTPUT_FORMAT })
 
 const activeTab = ref('basic')
 

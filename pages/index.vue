@@ -66,7 +66,7 @@
 </template>
 
 <script setup lang="ts">
-import type { OutputFormat } from '~/types/image'
+import { DEFAULT_OUTPUT_FORMAT, type OutputFormat } from '~/types/image'
 
 useHead({
   title: 'Vercel Edge Image - 在线图片处理服务',
@@ -79,7 +79,7 @@ useHead({
 const { operations, isProcessing, error, processImage, clearOperations } = useImageProcessor()
 
 const currentImageUrl = ref<string | null>(null)
-const outputFormat = ref<OutputFormat>('webp')
+const outputFormat = ref<OutputFormat>(DEFAULT_OUTPUT_FORMAT)
 const resultUrl = ref<string | null>(null)
 
 const handleImageConfirm = (url: string) => {
